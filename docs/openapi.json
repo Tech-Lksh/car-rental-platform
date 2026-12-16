@@ -1,0 +1,2149 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Car Rental Platform API",
+    "version": "1.0.0",
+    "description": "Multi-vendor Car Rental Platform API with AES-256-GCM at-rest encryption, HMAC-SHA256 blind indexes, and optional ECDH P-256 + AES-256-GCM transport encryption."
+  },
+  "servers": [
+    {
+      "url": "http://localhost:5000/api",
+      "description": "Local Development Server"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    },
+    "schemas": {
+      "RegisterRequest": {
+        "type": "object",
+        "required": ["fullName", "email", "phone", "password"],
+        "properties": {
+          "fullName": { "type": "string", "minLength": 2, "maxLength": 100 },
+          "email": { "type": "string", "format": "email" },
+          "phone": { "type": "string", "pattern": "^[6-9]\\d{9}$" },
+          "password": { "type": "string", "minLength": 6, "maxLength": 128 }
+        }
+      },
+      "LoginRequest": {
+        "type": "object",
+        "required": ["identifier", "password"],
+        "properties": {
+          "identifier": { "type": "string", "description": "Email or 10-digit mobile number" },
+          "password": { "type": "string", "minLength": 6, "maxLength": 128 }
+        }
+      },
+      "SendOtpRequest": {
+        "type": "object",
+        "required": ["identifier", "purpose"],
+        "properties": {
+          "identifier": { "type": "string" },
+          "purpose": { "type": "string", "enum": ["register", "login", "reset"] }
+        }
+      },
+      "VerifyOtpRequest": {
+        "type": "object",
+        "required": ["identifier", "otp", "purpose"],
+        "properties": {
+          "identifier": { "type": "string" },
+          "otp": { "type": "string", "pattern": "^\\d{6}$" },
+          "purpose": { "type": "string", "enum": ["register", "login", "reset"] }
+        }
+      },
+      "ResetPasswordRequest": {
+        "type": "object",
+        "required": ["identifier", "otp", "newPassword"],
+        "properties": {
+          "identifier": { "type": "string" },
+          "otp": { "type": "string", "pattern": "^\\d{6}$" },
+          "newPassword": { "type": "string", "minLength": 6, "maxLength": 128 }
+        }
+      },
+      "UpdateProfileRequest": {
+        "type": "object",
+        "required": ["fullName", "phone"],
+        "properties": {
+          "fullName": { "type": "string", "minLength": 2, "maxLength": 100 },
+          "phone": { "type": "string", "pattern": "^[6-9]\\d{9}$" },
+          "dateOfBirth": { "type": "string", "description": "YYYY-MM-DD" },
+          "gender": { "type": "string" },
+          "city": { "type": "string" },
+          "address": { "type": "string" },
+          "pincode": { "type": "string", "pattern": "^\\d{6}$" },
+          "emergencyContactName": { "type": "string" },
+          "emergencyContactPhone": { "type": "string", "pattern": "^[6-9]\\d{9}$" }
+        }
+      },
+      "UploadPhotoRequest": {
+        "type": "object",
+        "required": ["mimeType", "dataBase64"],
+        "properties": {
+          "mimeType": { "type": "string", "enum": ["image/jpeg", "image/png", "image/webp"] },
+          "dataBase64": { "type": "string" }
+        }
+      },
+      "HandshakeRequest": {
+        "type": "object",
+        "required": ["clientPublicKey"],
+        "properties": {
+          "clientPublicKey": { "type": "string", "description": "Base64 raw uncompressed ECDH P-256 public key (65 bytes)" }
+        }
+      },
+      "SubmitKycRequest": {
+        "type": "object",
+        "required": [
+          "identityType",
+          "identityNumber",
+          "identityFrontImage",
+          "drivingLicenseNumber",
+          "dlFullName",
+          "dlIssueDate",
+          "dlExpiryDate",
+          "dlIssuingState",
+          "dlFrontImage"
+        ],
+        "properties": {
+          "identityType": { "type": "string" },
+          "identityNumber": { "type": "string" },
+          "identityFrontImage": { "$ref": "#/components/schemas/UploadPhotoRequest" },
+          "identityBackImage": { "$ref": "#/components/schemas/UploadPhotoRequest" },
+          "drivingLicenseNumber": { "type": "string" },
+          "dlFullName": { "type": "string" },
+          "dlIssueDate": { "type": "string", "description": "YYYY-MM-DD" },
+          "dlExpiryDate": { "type": "string", "description": "YYYY-MM-DD (future date)" },
+          "dlIssuingState": { "type": "string" },
+          "dlFrontImage": { "$ref": "#/components/schemas/UploadPhotoRequest" },
+          "dlBackImage": { "$ref": "#/components/schemas/UploadPhotoRequest" }
+        }
+      },
+      "ReviewKycRequest": {
+        "type": "object",
+        "required": ["status"],
+        "properties": {
+          "status": { "type": "string", "enum": ["approved", "rejected"] },
+          "rejectionReason": { "type": "string" }
+        }
+      },
+      "BookingPayload": {
+        "type": "object",
+        "required": [
+          "vehicleId",
+          "rentalMode",
+          "pickupDate",
+          "pickupTime",
+          "returnDate",
+          "returnTime",
+          "pickupLocation",
+          "returnLocation"
+        ],
+        "properties": {
+          "vehicleId": { "type": "string" },
+          "rentalMode": { "type": "string", "enum": ["self_drive", "with_driver"] },
+          "pickupDate": { "type": "string", "description": "YYYY-MM-DD" },
+          "pickupTime": { "type": "string", "description": "HH:MM (24h)" },
+          "returnDate": { "type": "string", "description": "YYYY-MM-DD" },
+          "returnTime": { "type": "string", "description": "HH:MM (24h)" },
+          "pickupLocation": { "type": "string" },
+          "returnLocation": { "type": "string" },
+          "tripNotes": { "type": "string" },
+          "couponCode": { "type": "string" },
+          "selectedAddOns": {
+            "type": "array",
+            "items": { "type": "string" },
+            "description": "Optional add-on codes configured in PlatformConfig"
+          }
+        }
+      },
+      "CancelBookingRequest": {
+        "type": "object",
+        "properties": {
+          "reason": { "type": "string" }
+        }
+      },
+      "CreatePaymentOrderRequest": {
+        "type": "object",
+        "required": ["bookingId"],
+        "properties": {
+          "bookingId": { "type": "string" }
+        }
+      },
+      "VerifyPaymentRequest": {
+        "type": "object",
+        "required": ["bookingId", "razorpay_order_id", "razorpay_payment_id", "razorpay_signature"],
+        "properties": {
+          "bookingId": { "type": "string" },
+          "razorpay_order_id": { "type": "string" },
+          "razorpay_payment_id": { "type": "string" },
+          "razorpay_signature": { "type": "string" }
+        }
+      },
+      "UpdateRefundStatusRequest": {
+        "type": "object",
+        "required": ["status"],
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": ["requested", "approved", "processing", "processed", "rejected", "failed"]
+          },
+          "failureReason": { "type": "string" }
+        }
+      },
+      "CreateReviewRequest": {
+        "type": "object",
+        "required": ["bookingId", "rating", "comment"],
+        "properties": {
+          "bookingId": { "type": "string" },
+          "rating": { "type": "integer", "minimum": 1, "maximum": 5 },
+          "cleanlinessRating": { "type": "integer", "minimum": 1, "maximum": 5 },
+          "driverOrHandoverRating": { "type": "integer", "minimum": 1, "maximum": 5 },
+          "title": { "type": "string" },
+          "comment": { "type": "string", "minLength": 5, "maxLength": 800 }
+        }
+      },
+      "ReportReviewRequest": {
+        "type": "object",
+        "required": ["reason"],
+        "properties": {
+          "reason": { "type": "string", "minLength": 3, "maxLength": 250 }
+        }
+      },
+      "PublicContactRequest": {
+        "type": "object",
+        "required": ["contactName", "contactEmail", "category", "subject", "description"],
+        "properties": {
+          "contactName": { "type": "string" },
+          "contactEmail": { "type": "string", "format": "email" },
+          "contactPhone": { "type": "string" },
+          "category": { "type": "string" },
+          "subject": { "type": "string" },
+          "description": { "type": "string", "minLength": 10 }
+        }
+      },
+      "CreateTicketRequest": {
+        "type": "object",
+        "required": ["category", "subject", "description"],
+        "properties": {
+          "type": { "type": "string", "enum": ["complaint", "support_ticket"] },
+          "category": { "type": "string" },
+          "priority": { "type": "string", "enum": ["low", "medium", "high"] },
+          "bookingId": { "type": "string" },
+          "subject": { "type": "string" },
+          "description": { "type": "string", "minLength": 10 }
+        }
+      },
+      "CreateDriverRequest": {
+        "type": "object",
+        "required": [
+          "fullName",
+          "phone",
+          "licenseNumber",
+          "licenseExpiryDate",
+          "issuingState",
+          "licenseFrontImage",
+          "aadhaarOrIdImage"
+        ],
+        "properties": {
+          "fullName": { "type": "string" },
+          "phone": { "type": "string", "pattern": "^[6-9]\\d{9}$" },
+          "licenseNumber": { "type": "string" },
+          "licenseExpiryDate": { "type": "string", "description": "YYYY-MM-DD (future date)" },
+          "issuingState": { "type": "string" },
+          "experienceYears": { "type": "integer", "minimum": 0 },
+          "languages": { "type": "array", "items": { "type": "string" } },
+          "photo": { "$ref": "#/components/schemas/UploadPhotoRequest" },
+          "licenseFrontImage": { "$ref": "#/components/schemas/UploadPhotoRequest" },
+          "licenseBackImage": { "$ref": "#/components/schemas/UploadPhotoRequest" },
+          "aadhaarOrIdImage": { "$ref": "#/components/schemas/UploadPhotoRequest" }
+        }
+      }
+    }
+  },
+  "paths": {
+    "/health": {
+      "get": {
+        "tags": ["System"],
+        "summary": "Server & MongoDB Health Check",
+        "responses": { "200": { "description": "Healthy" }, "503": { "description": "Database disconnected" } }
+      }
+    },
+    "/security/handshake": {
+      "post": {
+        "tags": ["Security"],
+        "summary": "ECDH P-256 Key Exchange",
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/HandshakeRequest" } } }
+        },
+        "responses": { "200": { "description": "Returns sessionId, serverPublicKey, and HKDF salt" } }
+      }
+    },
+    "/auth/register": {
+      "post": {
+        "tags": ["Auth"],
+        "summary": "Register Customer & Send OTP",
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/RegisterRequest" } } }
+        },
+        "responses": { "201": { "description": "Account created and OTP generated" } }
+      }
+    },
+    "/auth/login": {
+      "post": {
+        "tags": ["Auth"],
+        "summary": "Login with Email/Phone & Password",
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/LoginRequest" } } }
+        },
+        "responses": { "200": { "description": "Authenticated with JWT + HttpOnly cookies" } }
+      }
+    },
+    "/auth/send-otp": {
+      "post": {
+        "tags": ["Auth"],
+        "summary": "Send 6-Digit OTP",
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/SendOtpRequest" } } }
+        },
+        "responses": { "200": { "description": "OTP generated" } }
+      }
+    },
+    "/auth/verify-otp": {
+      "post": {
+        "tags": ["Auth"],
+        "summary": "Verify 6-Digit OTP",
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/VerifyOtpRequest" } } }
+        },
+        "responses": { "200": { "description": "Verified & authenticated" } }
+      }
+    },
+    "/auth/reset-password": {
+      "post": {
+        "tags": ["Auth"],
+        "summary": "Reset Password via OTP",
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ResetPasswordRequest" } } }
+        },
+        "responses": { "200": { "description": "Password updated" } }
+      }
+    },
+    "/auth/refresh": {
+      "post": {
+        "tags": ["Auth"],
+        "summary": "Refresh Access Token (via HttpOnly Cookie)",
+        "responses": { "200": { "description": "New token pair issued" } }
+      }
+    },
+    "/auth/logout": {
+      "post": {
+        "tags": ["Auth"],
+        "summary": "Logout & Clear Cookies",
+        "responses": { "200": { "description": "Signed out" } }
+      }
+    },
+    "/users/profile": {
+      "get": {
+        "tags": ["Users"],
+        "summary": "Get Decrypted Customer Profile",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "Customer profile" } }
+      },
+      "put": {
+        "tags": ["Users"],
+        "summary": "Update Customer Personal Information",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/UpdateProfileRequest" } } }
+        },
+        "responses": { "200": { "description": "Profile updated" } }
+      }
+    },
+    "/users/profile/photo": {
+      "post": {
+        "tags": ["Users"],
+        "summary": "Upload Profile Photo (Base64 JPG/PNG/WebP)",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/UploadPhotoRequest" } } }
+        },
+        "responses": { "200": { "description": "Photo updated" } }
+      },
+      "delete": {
+        "tags": ["Users"],
+        "summary": "Remove Profile Photo",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "Photo removed" } }
+      }
+    },
+    "/users/wishlist": {
+      "get": {
+        "tags": ["Wishlist"],
+        "summary": "Get Authenticated Customer Favourite Cars",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "List of wishlisted vehicles" } }
+      }
+    },
+    "/users/wishlist/{vehicleId}/toggle": {
+      "post": {
+        "tags": ["Wishlist"],
+        "summary": "Toggle Vehicle in Favourite Cars Wishlist",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "vehicleId", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "Updated wishlist status" } }
+      }
+    },
+    "/users/wishlist/{vehicleId}": {
+      "delete": {
+        "tags": ["Wishlist"],
+        "summary": "Remove Vehicle from Wishlist",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "vehicleId", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "Removed from wishlist" } }
+      }
+    },
+    "/catalog/home": {
+      "get": {
+        "tags": ["Catalog"],
+        "summary": "Fetch Home Catalog (Cities, Categories, Featured Cars, Offers, Config)",
+        "responses": { "200": { "description": "Catalog data from MongoDB" } }
+      }
+    },
+    "/catalog/cities": {
+      "get": {
+        "tags": ["Catalog"],
+        "summary": "List Active Cities from City Schema",
+        "parameters": [
+          { "name": "includeInactive", "in": "query", "schema": { "type": "boolean" } },
+          { "name": "popularOnly", "in": "query", "schema": { "type": "boolean" } }
+        ],
+        "responses": { "200": { "description": "Cities list from MongoDB" } }
+      },
+      "post": {
+        "tags": ["Catalog"],
+        "summary": "Create City (Admin Only)",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["name"],
+                "properties": {
+                  "name": { "type": "string" },
+                  "state": { "type": "string" },
+                  "country": { "type": "string" },
+                  "isPopular": { "type": "boolean" },
+                  "isActive": { "type": "boolean" },
+                  "sortOrder": { "type": "integer" }
+                }
+              }
+            }
+          }
+        },
+        "responses": { "201": { "description": "City created" } }
+      }
+    },
+    "/catalog/cities/{cityId}": {
+      "patch": {
+        "tags": ["Catalog"],
+        "summary": "Update City (Admin Only)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "cityId", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "City updated" } }
+      }
+    },
+    "/catalog/locations": {
+      "get": {
+        "tags": ["Catalog"],
+        "summary": "Get Active Cities and Pickup/Drop-off Hubs",
+        "responses": { "200": { "description": "Active rental locations from MongoDB" } }
+      }
+    },
+    "/catalog/vehicles": {
+      "get": {
+        "tags": ["Catalog"],
+        "summary": "Car Listing, Filters, Sorting, and Pagination",
+        "parameters": [
+          { "name": "city", "in": "query", "schema": { "type": "string" } },
+          { "name": "pickupLocation", "in": "query", "schema": { "type": "string" } },
+          { "name": "dropoffLocation", "in": "query", "schema": { "type": "string" } },
+          { "name": "pickupDate", "in": "query", "schema": { "type": "string", "description": "YYYY-MM-DD" } },
+          { "name": "returnDate", "in": "query", "schema": { "type": "string", "description": "YYYY-MM-DD" } },
+          { "name": "category", "in": "query", "schema": { "type": "string", "description": "Comma-separated or single category" } },
+          { "name": "brand", "in": "query", "schema": { "type": "string", "description": "Comma-separated or single brand" } },
+          { "name": "fuel", "in": "query", "schema": { "type": "string", "description": "Comma-separated or single fuel type" } },
+          { "name": "transmission", "in": "query", "schema": { "type": "string", "description": "Comma-separated or single transmission" } },
+          { "name": "minPrice", "in": "query", "schema": { "type": "number" } },
+          { "name": "maxPrice", "in": "query", "schema": { "type": "number" } },
+          { "name": "sortBy", "in": "query", "schema": { "type": "string", "enum": ["rating", "price_asc", "price_desc", "newest"] } },
+          { "name": "rentalMode", "in": "query", "schema": { "type": "string", "enum": ["self_drive", "with_driver"] } },
+          { "name": "page", "in": "query", "schema": { "type": "integer", "default": 1 } },
+          { "name": "limit", "in": "query", "schema": { "type": "integer", "default": 9 } }
+        ],
+        "responses": { "200": { "description": "Paginated available vehicles with dynamic filter facets" } }
+      }
+    },
+    "/catalog/vehicles/{vehicleId}": {
+      "get": {
+        "tags": ["Catalog"],
+        "summary": "Get Car Details (Images, Specifications, Features, Policies, Rental Mode & Availability)",
+        "parameters": [
+          { "name": "vehicleId", "in": "path", "required": true, "schema": { "type": "string" } },
+          { "name": "pickupDate", "in": "query", "schema": { "type": "string", "description": "YYYY-MM-DD" } },
+          { "name": "returnDate", "in": "query", "schema": { "type": "string", "description": "YYYY-MM-DD" } }
+        ],
+        "responses": {
+          "200": { "description": "Full vehicle details and availability status" },
+          "404": { "description": "Vehicle not found" }
+        }
+      }
+    },
+    "/kyc/me": {
+      "get": {
+        "tags": ["KYC"],
+        "summary": "Get Customer Identity & Driving Licence KYC Status",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "Decrypted KYC status and Self Drive eligibility" } }
+      }
+    },
+    "/kyc/submit": {
+      "put": {
+        "tags": ["KYC"],
+        "summary": "Submit or Update Identity & Driving Licence KYC",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/SubmitKycRequest" } } }
+        },
+        "responses": { "200": { "description": "KYC submitted for verification" } }
+      }
+    },
+    "/kyc/admin/submissions": {
+      "get": {
+        "tags": ["KYC Admin"],
+        "summary": "List KYC Submissions (Admin Only)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "status", "in": "query", "schema": { "type": "string", "enum": ["pending", "approved", "rejected"] } }
+        ],
+        "responses": { "200": { "description": "List of KYC records" } }
+      }
+    },
+    "/kyc/admin/{kycId}/review": {
+      "patch": {
+        "tags": ["KYC Admin"],
+        "summary": "Approve or Reject KYC Submission (Admin Only)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "kycId", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ReviewKycRequest" } } }
+        },
+        "responses": { "200": { "description": "KYC review updated" } }
+      }
+    },
+    "/bookings/quote": {
+      "post": {
+        "tags": ["Bookings"],
+        "summary": "Calculate Booking Price Quote & KYC Eligibility",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/BookingPayload" } } }
+        },
+        "responses": { "200": { "description": "Quote breakdown and policy snapshot" } }
+      }
+    },
+    "/bookings": {
+      "post": {
+        "tags": ["Bookings"],
+        "summary": "Create Car Rental Booking",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/BookingPayload" } } }
+        },
+        "responses": { "201": { "description": "Booking created and availability locked" } }
+      }
+    },
+    "/bookings/my": {
+      "get": {
+        "tags": ["Bookings"],
+        "summary": "List Customer Bookings (Upcoming, Ongoing, Completed, Cancelled) with Counts",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "name": "bucket",
+            "in": "query",
+            "schema": { "type": "string", "enum": ["all", "upcoming", "ongoing", "completed", "cancelled"], "default": "all" }
+          }
+        ],
+        "responses": { "200": { "description": "Customer bookings list and status counts" } }
+      }
+    },
+    "/bookings/{bookingId}": {
+      "get": {
+        "tags": ["Bookings"],
+        "summary": "Get Single Booking Details",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "bookingId", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "Booking details" } }
+      }
+    },
+    "/bookings/{bookingId}/cancellation-preview": {
+      "get": {
+        "tags": ["Bookings"],
+        "summary": "Preview Cancellation Refund Using Booking Policy Snapshot",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "bookingId", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "Refund breakdown and policy snapshot" } }
+      }
+    },
+    "/bookings/{bookingId}/cancel": {
+      "post": {
+        "tags": ["Bookings"],
+        "summary": "Cancel Booking Using Stored Policy Snapshot",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "bookingId", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CancelBookingRequest" } } }
+        },
+        "responses": { "200": { "description": "Booking cancelled and availability released" } }
+      }
+    },
+    "/payments/create-order": {
+      "post": {
+        "tags": ["Payments"],
+        "summary": "Create Razorpay / Checkout Payment Order for Booking",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CreatePaymentOrderRequest" } } }
+        },
+        "responses": { "201": { "description": "Payment order created" } }
+      }
+    },
+    "/payments/verify": {
+      "post": {
+        "tags": ["Payments"],
+        "summary": "Verify Payment Signature & Confirm Booking",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/VerifyPaymentRequest" } } }
+        },
+        "responses": { "200": { "description": "Payment captured and booking confirmed" } }
+      }
+    },
+    "/payments/booking/{bookingId}": {
+      "get": {
+        "tags": ["Payments"],
+        "summary": "Get Payment Records for Booking",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "bookingId", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "Payment history for booking" } }
+      }
+    },
+    "/payments/refunds/my": {
+      "get": {
+        "tags": ["Refunds"],
+        "summary": "List Authenticated Customer Refund Requests & Statuses",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "Customer refunds list" } }
+      }
+    },
+    "/payments/refunds/booking/{bookingId}": {
+      "get": {
+        "tags": ["Refunds"],
+        "summary": "Get Refund Status for a Booking",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "bookingId", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "Refund status record or null" } }
+      }
+    },
+    "/payments/refunds/admin/{refundId}": {
+      "patch": {
+        "tags": ["Refunds Admin"],
+        "summary": "Update Refund Status (Admin Only)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "refundId", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/UpdateRefundStatusRequest" } } }
+        },
+        "responses": { "200": { "description": "Refund status updated" } }
+      }
+    },
+    "/reviews/vehicle/{vehicleId}": {
+      "get": {
+        "tags": ["Reviews"],
+        "summary": "Get Published Reviews & Rating Summary for a Vehicle",
+        "parameters": [
+          { "name": "vehicleId", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "Vehicle reviews and rating distribution" } }
+      }
+    },
+    "/reviews": {
+      "post": {
+        "tags": ["Reviews"],
+        "summary": "Submit Rating & Feedback for a Completed Booking",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CreateReviewRequest" } } }
+        },
+        "responses": { "201": { "description": "Review published and vehicle rating updated" } }
+      }
+    },
+    "/reviews/my": {
+      "get": {
+        "tags": ["Reviews"],
+        "summary": "List Authenticated Customer Reviews",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "Customer reviews" } }
+      }
+    },
+    "/reviews/{reviewId}/report": {
+      "post": {
+        "tags": ["Reviews"],
+        "summary": "Report a Review for Admin Moderation",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "reviewId", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ReportReviewRequest" } } }
+        },
+        "responses": { "200": { "description": "Review reported" } }
+      }
+    },
+    "/notifications/my": {
+      "get": {
+        "tags": ["Notifications"],
+        "summary": "Get Customer Notifications (Booking, Payment, Pickup Reminders, Refunds)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "name": "category",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": ["all", "booking", "payment", "pickup_reminder", "refund", "kyc"],
+              "default": "all"
+            }
+          }
+        ],
+        "responses": { "200": { "description": "Notifications list, unreadCount, and category counts" } }
+      }
+    },
+    "/notifications/{notificationId}/read": {
+      "patch": {
+        "tags": ["Notifications"],
+        "summary": "Mark a Notification as Read",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "notificationId", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "Notification marked as read" } }
+      }
+    },
+    "/notifications/read-all": {
+      "patch": {
+        "tags": ["Notifications"],
+        "summary": "Mark All Notifications as Read",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "All notifications marked as read" } }
+      }
+    },
+    "/support/info": {
+      "get": {
+        "tags": ["Support"],
+        "summary": "Get Support Contact Channels, Ticket Categories & FAQs",
+        "responses": { "200": { "description": "Support configuration from MongoDB" } }
+      }
+    },
+    "/support/contact": {
+      "post": {
+        "tags": ["Support"],
+        "summary": "Submit Public Contact Inquiry",
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/PublicContactRequest" } } }
+        },
+        "responses": { "201": { "description": "Contact request logged" } }
+      }
+    },
+    "/support/tickets/my": {
+      "get": {
+        "tags": ["Support"],
+        "summary": "List Authenticated Customer Complaints & Support Tickets",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "schema": { "type": "string", "enum": ["all", "open", "in_progress", "resolved", "closed"], "default": "all" }
+          }
+        ],
+        "responses": { "200": { "description": "Support tickets list and counts" } }
+      }
+    },
+    "/support/tickets": {
+      "post": {
+        "tags": ["Support"],
+        "summary": "Create Complaint or Support Ticket",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CreateTicketRequest" } } }
+        },
+        "responses": { "201": { "description": "Support ticket created" } }
+      }
+    },
+    "/support/tickets/{ticketId}/reply": {
+      "post": {
+        "tags": ["Support"],
+        "summary": "Reply to a Support Ticket",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "ticketId", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "type": "object", "required": ["text"], "properties": { "text": { "type": "string" } } } } }
+        },
+        "responses": { "200": { "description": "Reply added" } }
+      }
+    },
+    "/drivers": {
+      "post": {
+        "tags": ["Drivers"],
+        "summary": "Vendor Registers Driver with Driving Licence & ID for Verification",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CreateDriverRequest" } } }
+        },
+        "responses": { "201": { "description": "Driver submitted for admin verification" } }
+      }
+    },
+    "/drivers/vendor/config": {
+      "get": {
+        "tags": ["Drivers"],
+        "summary": "Get Dynamic Driver States & Languages Config from MongoDB",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "Driver states and spoken language options" } }
+      }
+    },
+    "/drivers/vendor/my": {
+      "get": {
+        "tags": ["Drivers"],
+        "summary": "List Vendor's Registered Drivers & Verification Statuses",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "Vendor drivers list and summary" } }
+      }
+    },
+    "/drivers/{driverId}": {
+      "put": {
+        "tags": ["Drivers"],
+        "summary": "Update Vendor Driver Profile or Re-Upload Documents",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "driverId", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "Driver updated" } }
+      },
+      "delete": {
+        "tags": ["Drivers"],
+        "summary": "Delete Driver from Vendor Roster (Guarded against active trips)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "driverId", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "Driver removed" } }
+      }
+    },
+    "/drivers/{driverId}/toggle-availability": {
+      "patch": {
+        "tags": ["Drivers"],
+        "summary": "Toggle Driver Availability (Available / Unavailable)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "driverId", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "Driver availability toggled" } }
+      }
+    },
+    "/drivers/assign/{bookingId}": {
+      "post": {
+        "tags": ["Drivers"],
+        "summary": "Assign Admin-Verified Driver to With Driver Booking",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "bookingId", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "type": "object", "required": ["driverId"], "properties": { "driverId": { "type": "string" } } } } }
+        },
+        "responses": { "200": { "description": "Verified driver assigned to booking" } }
+      }
+    },
+    "/drivers/admin/list": {
+      "get": {
+        "tags": ["Drivers Admin"],
+        "summary": "List Drivers for Admin Verification",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "status", "in": "query", "schema": { "type": "string", "enum": ["all", "pending", "approved", "rejected"] } }
+        ],
+        "responses": { "200": { "description": "Drivers verification queue" } }
+      }
+    },
+    "/drivers/admin/{driverId}/verify": {
+      "patch": {
+        "tags": ["Drivers Admin"],
+        "summary": "Approve or Reject Driver Verification (Admin Only)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "driverId", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ReviewKycRequest" } } }
+        },
+        "responses": { "200": { "description": "Driver verification updated" } }
+      }
+    },
+    "/vendors/config": {
+      "get": {
+        "tags": ["Vendors"],
+        "summary": "Fetch Dynamic Vendor Registration Options (Individual/Company Types, Cities, States)",
+        "responses": { "200": { "description": "Vendor registration config from MongoDB" } }
+      }
+    },
+    "/vendors/register": {
+      "post": {
+        "tags": ["Vendors"],
+        "summary": "Register Vendor Account (Individual or Company)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["fullName", "email", "phone", "password", "registrationType", "businessName", "legalName", "contactPersonName", "businessEmail", "businessPhone", "city", "state", "address", "pincode", "panNumber", "panCardImage", "identityOrBusinessDocImage"],
+                "properties": {
+                  "registrationType": { "type": "string", "enum": ["individual", "company"] },
+                  "businessName": { "type": "string" },
+                  "legalName": { "type": "string" },
+                  "panNumber": { "type": "string" },
+                  "gstNumber": { "type": "string" },
+                  "companyType": { "type": "string" },
+                  "companyRegistrationNumber": { "type": "string" },
+                  "aadhaarOrIdNumber": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "responses": { "201": { "description": "Vendor registered; OTP issued" } }
+      }
+    },
+    "/vendors/dashboard": {
+      "get": {
+        "tags": ["Vendors"],
+        "summary": "Get Vendor Dashboard Summary (Revenue, Bookings, Fleet, Drivers)",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "Vendor revenue, bookings, and fleet summary" } }
+      }
+    },
+    "/vendors/me": {
+      "get": {
+        "tags": ["Vendors"],
+        "summary": "Get Authenticated Vendor Profile & Verification Status",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "Decrypted vendor registration profile" } }
+      },
+      "put": {
+        "tags": ["Vendors"],
+        "summary": "Update Vendor Profile / Resubmit After Rejection",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "Updated vendor profile" } }
+      }
+    },
+    "/vendors/admin/list": {
+      "get": {
+        "tags": ["Vendors Admin"],
+        "summary": "List Vendor Registrations for Admin Review",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "approvalStatus", "in": "query", "schema": { "type": "string", "enum": ["pending", "approved", "rejected", "suspended"] } },
+          { "name": "registrationType", "in": "query", "schema": { "type": "string", "enum": ["individual", "company"] } }
+        ],
+        "responses": { "200": { "description": "Vendor registrations list" } }
+      }
+    },
+    "/vendors/admin/{vendorId}/verify": {
+      "patch": {
+        "tags": ["Vendors Admin"],
+        "summary": "Approve, Reject, or Suspend Vendor Registration (Admin Only)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "vendorId", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "Vendor verification status updated" } }
+      }
+    },
+    "/vendors/kyc": {
+      "get": {
+        "tags": ["Vendor KYC"],
+        "summary": "Get Vendor Identity & Business KYC Status + Document Config",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "Vendor KYC details and config" } }
+      },
+      "post": {
+        "tags": ["Vendor KYC"],
+        "summary": "Submit Vendor Identity & Business KYC Documents",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "Vendor KYC submitted" } }
+      },
+      "put": {
+        "tags": ["Vendor KYC"],
+        "summary": "Update / Resubmit Vendor Identity & Business KYC Documents",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "Vendor KYC updated" } }
+      }
+    },
+    "/vendors/kyc/admin/list": {
+      "get": {
+        "tags": ["Vendor KYC Admin"],
+        "summary": "List Vendor KYC Submissions (Admin Only)",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "Vendor KYC review queue" } }
+      }
+    },
+    "/vendors/kyc/admin/{vendorId}/review": {
+      "patch": {
+        "tags": ["Vendor KYC Admin"],
+        "summary": "Review & Approve/Reject Vendor Identity and Business Documents (Admin Only)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "vendorId", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "Vendor KYC review saved" } }
+      }
+    },
+    "/vendors/branches": {
+      "get": {
+        "tags": ["Vendor Branches"],
+        "summary": "List Vendor Branches (Multiple Rental Locations)",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "Branches and summary stats" } }
+      },
+      "post": {
+        "tags": ["Vendor Branches"],
+        "summary": "Create a Rental Branch",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "201": { "description": "Branch created" } }
+      }
+    },
+    "/vendors/branches/{branchId}": {
+      "put": {
+        "tags": ["Vendor Branches"],
+        "summary": "Update a Rental Branch",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "branchId", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "Branch updated" } }
+      },
+      "delete": {
+        "tags": ["Vendor Branches"],
+        "summary": "Delete a Rental Branch",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "branchId", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "Branch deleted" } }
+      }
+    },
+    "/vendors/branches/{branchId}/toggle": {
+      "patch": {
+        "tags": ["Vendor Branches"],
+        "summary": "Activate or Pause a Rental Branch",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "branchId", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "Branch status toggled" } }
+      }
+    },
+    "/vehicles/vendor/config": {
+      "get": {
+        "tags": ["Vendor Cars"],
+        "summary": "Get Dynamic Car Categories, Fuel Types, Transmissions, Cities & Branches",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "Car management config from MongoDB" } }
+      }
+    },
+    "/vehicles/vendor/my": {
+      "get": {
+        "tags": ["Vendor Cars"],
+        "summary": "List Vendor's Fleet Cars with Filters & Summary",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "Vendor fleet cars and counts" } }
+      }
+    },
+    "/vehicles": {
+      "post": {
+        "tags": ["Vendor Cars"],
+        "summary": "Add New Car to Fleet (Vendor)",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "201": { "description": "Car submitted for admin approval" } }
+      }
+    },
+    "/vehicles/{vehicleId}": {
+      "put": {
+        "tags": ["Vendor Cars"],
+        "summary": "Edit Car Details (Vendor)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "vehicleId", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "Car updated" } }
+      },
+      "delete": {
+        "tags": ["Vendor Cars"],
+        "summary": "Delete Car from Fleet (Guarded against active bookings)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "vehicleId", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "Car deleted" } }
+      }
+    },
+    "/vehicles/{vehicleId}/toggle": {
+      "patch": {
+        "tags": ["Vendor Cars"],
+        "summary": "Activate or Deactivate Car",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "vehicleId", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "Car active status toggled" } }
+      }
+    },
+    "/vehicles/admin/list": {
+      "get": {
+        "tags": ["Vendor Cars Admin"],
+        "summary": "List All Fleet Cars for Admin Moderation",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "Admin fleet moderation queue" } }
+      }
+    },
+    "/vehicles/admin/{vehicleId}/verify": {
+      "patch": {
+        "tags": ["Vendor Cars Admin"],
+        "summary": "Approve or Reject Vendor Car (Admin Only)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "vehicleId", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "Car approval updated" } }
+      }
+    },
+    "/vehicles/documents/my": {
+      "get": {
+        "tags": ["Car Documents"],
+        "summary": "List Vendor's Fleet Cars & Document Compliance Statuses (RC, Insurance, Permits)",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "Fleet cars and document status overview" } }
+      }
+    },
+    "/vehicles/{vehicleId}/documents": {
+      "get": {
+        "tags": ["Car Documents"],
+        "summary": "Get Decrypted RC, Insurance, Permit & PUC Documents for a Car",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "vehicleId", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "Car documents and dynamic options" } }
+      },
+      "post": {
+        "tags": ["Car Documents"],
+        "summary": "Upload or Update Car RC, Insurance, Permit & PUC Documents",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "vehicleId", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "Car documents submitted for review" } }
+      }
+    },
+    "/vehicles/admin/documents/list": {
+      "get": {
+        "tags": ["Car Documents Admin"],
+        "summary": "List Fleet Car Document Submissions for Admin Review",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "Car documents review queue" } }
+      }
+    },
+    "/vehicles/admin/{vehicleId}/documents/review": {
+      "patch": {
+        "tags": ["Car Documents Admin"],
+        "summary": "Approve or Reject Car RC, Insurance & Permits (Admin Only)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "vehicleId", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "Car documents review saved" } }
+      }
+    },
+    "/vehicles/{vehicleId}/photos": {
+      "get": {
+        "tags": ["Car Photos"],
+        "summary": "Get Car Photo Gallery",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "vehicleId", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "Car photos list and max limit" } }
+      },
+      "post": {
+        "tags": ["Car Photos"],
+        "summary": "Upload Car Photos (JPG/PNG/WebP)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "vehicleId", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "Photos uploaded" } }
+      }
+    },
+    "/vehicles/{vehicleId}/photos/primary": {
+      "patch": {
+        "tags": ["Car Photos"],
+        "summary": "Set Car Cover Photo by Index",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "vehicleId", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "Cover photo updated" } }
+      }
+    },
+    "/vehicles/{vehicleId}/photos/reorder": {
+      "patch": {
+        "tags": ["Car Photos"],
+        "summary": "Reorder Car Photo Slides",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "vehicleId", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "Photo gallery reordered" } }
+      }
+    },
+    "/vehicles/{vehicleId}/photos/{photoIndex}": {
+      "delete": {
+        "tags": ["Car Photos"],
+        "summary": "Delete Car Photo by Index",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "vehicleId", "in": "path", "required": true, "schema": { "type": "string" } },
+          { "name": "photoIndex", "in": "path", "required": true, "schema": { "type": "integer" } }
+        ],
+        "responses": { "200": { "description": "Photo deleted" } }
+      }
+    },
+    "/vehicles/{vehicleId}/availability": {
+      "get": {
+        "tags": ["Car Availability"],
+        "summary": "Get Monthly Calendar Days (Available, Booked, Blocked, Maintenance) & Upcoming Blocks",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "vehicleId", "in": "path", "required": true, "schema": { "type": "string" } },
+          { "name": "month", "in": "query", "schema": { "type": "string", "description": "YYYY-MM" } }
+        ],
+        "responses": { "200": { "description": "Availability calendar and blocks" } }
+      }
+    },
+    "/vehicles/{vehicleId}/availability/block": {
+      "post": {
+        "tags": ["Car Availability"],
+        "summary": "Block Car Dates or Schedule Maintenance Window",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "vehicleId", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": { "201": { "description": "Dates blocked" } }
+      }
+    },
+    "/vehicles/{vehicleId}/availability/{blockId}": {
+      "delete": {
+        "tags": ["Car Availability"],
+        "summary": "Unblock Manual Availability Window",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "vehicleId", "in": "path", "required": true, "schema": { "type": "string" } },
+          { "name": "blockId", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "Blocked dates removed" } }
+      }
+    },
+    "/vehicles/pricing/my": {
+      "get": {
+        "tags": ["Car Pricing"],
+        "summary": "Get Vendor Fleet Daily, Weekend, and Weekly Pricing + Platform Tax Defaults",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "Fleet pricing cards and defaults" } }
+      }
+    },
+    "/vehicles/{vehicleId}/pricing": {
+      "put": {
+        "tags": ["Car Pricing"],
+        "summary": "Update Car Daily, Weekend, Weekly, Deposit & Extra Charges",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "vehicleId", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "Car pricing updated" } }
+      }
+    },
+    "/vehicles/pricing/bulk": {
+      "post": {
+        "tags": ["Car Pricing"],
+        "summary": "Bulk Percentage Rate Adjustment Across Selected Fleet Cars",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "Bulk pricing updated" } }
+      }
+    },
+    "/vendors/bookings": {
+      "get": {
+        "tags": ["Vendor Bookings"],
+        "summary": "List Vendor Bookings with Customer Contact, KYC & Driver Status",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "Vendor bookings list and summary counts" } }
+      }
+    },
+    "/vendors/bookings/{bookingId}/accept": {
+      "post": {
+        "tags": ["Vendor Bookings"],
+        "summary": "Accept Confirmed Paid Booking (Vendor)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "bookingId", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "Booking accepted" } }
+      }
+    },
+    "/vendors/bookings/{bookingId}/reject": {
+      "post": {
+        "tags": ["Vendor Bookings"],
+        "summary": "Reject Booking & Trigger 100% Customer Refund (Vendor)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "bookingId", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "Booking rejected and refund initiated" } }
+      }
+    },
+    "/vendors/bookings/{bookingId}/start-trip": {
+      "post": {
+        "tags": ["Vendor Bookings"],
+        "summary": "Mark Handover & Start Trip (Enforces Self-Drive KYC & Verified Chauffeur)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "bookingId", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "Trip marked ongoing" } }
+      }
+    },
+    "/vendors/bookings/{bookingId}/complete-trip": {
+      "post": {
+        "tags": ["Vendor Bookings"],
+        "summary": "Mark Car Returned, Complete Trip & Settle Deposit",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "bookingId", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "Trip completed and deposit settled" } }
+      }
+    },
+    "/vendors/pickups/config": {
+      "get": {
+        "tags": ["Vendor Pickups"],
+        "summary": "Get Dynamic Pickup & Inspection Config Options",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "Fuel level options and coordination stage config" } }
+      }
+    },
+    "/vendors/pickups": {
+      "get": {
+        "tags": ["Vendor Pickups"],
+        "summary": "List Pickup & Return Coordination Queue",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "name": "focus",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string", "enum": ["all", "pickups", "returns", "completed"] }
+          }
+        ],
+        "responses": { "200": { "description": "Vendor pickup/return queue, KPIs, and fuel options" } }
+      }
+    },
+    "/vendors/pickups/{bookingId}/coordination": {
+      "put": {
+        "tags": ["Vendor Pickups"],
+        "summary": "Update Pickup/Return Coordinator, Instructions & Stage",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "bookingId", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "Pickup/return coordination updated" } }
+      }
+    },
+    "/vendors/pickups/{bookingId}/handover": {
+      "post": {
+        "tags": ["Vendor Pickups"],
+        "summary": "Record Pickup Handover Checklist & Start Trip",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "bookingId", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "Vehicle handed over and trip started" } }
+      }
+    },
+    "/vendors/pickups/{bookingId}/return": {
+      "post": {
+        "tags": ["Vendor Pickups"],
+        "summary": "Record Return Inspection & Settle Security Deposit",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "bookingId", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "Return inspection recorded and deposit settled" } }
+      }
+    },
+    "/vehicles/maintenance/config": {
+      "get": {
+        "tags": ["Vehicle Maintenance"],
+        "summary": "Get Dynamic Maintenance Types, Priorities & Fleet List",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "Maintenance configuration and fleet vehicles" } }
+      }
+    },
+    "/vehicles/maintenance": {
+      "get": {
+        "tags": ["Vehicle Maintenance"],
+        "summary": "List Fleet Maintenance & Servicing Records",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "status", "in": "query", "schema": { "type": "string", "enum": ["all", "scheduled", "in_progress", "completed", "cancelled"] } },
+          { "name": "priority", "in": "query", "schema": { "type": "string", "enum": ["all", "low", "medium", "high", "critical"] } },
+          { "name": "vehicleId", "in": "query", "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "Maintenance records, summary KPIs, and options" } }
+      },
+      "post": {
+        "tags": ["Vehicle Maintenance"],
+        "summary": "Schedule Servicing / Maintenance & Optionally Block Calendar",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "201": { "description": "Maintenance record created" } }
+      }
+    },
+    "/vehicles/maintenance/{maintenanceId}": {
+      "put": {
+        "tags": ["Vehicle Maintenance"],
+        "summary": "Update Maintenance Job Details & Sync Calendar Block",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "maintenanceId", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "Maintenance job updated" } }
+      },
+      "delete": {
+        "tags": ["Vehicle Maintenance"],
+        "summary": "Delete Maintenance Job & Clear Linked Calendar Block",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "maintenanceId", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "Maintenance job deleted" } }
+      }
+    },
+    "/vehicles/maintenance/{maintenanceId}/status": {
+      "patch": {
+        "tags": ["Vehicle Maintenance"],
+        "summary": "Transition Maintenance Status & Release Calendar When Completed/Cancelled",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "maintenanceId", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "Maintenance status updated" } }
+      }
+    },
+    "/vendors/earnings": {
+      "get": {
+        "tags": ["Vendor Earnings"],
+        "summary": "Get Vendor Gross Earnings, Platform Commission & Net Settlement Ledger",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "period", "in": "query", "schema": { "type": "string", "enum": ["all", "this_month", "last_30_days", "last_90_days", "this_year"] } },
+          { "name": "settlement", "in": "query", "schema": { "type": "string", "enum": ["all", "settled", "escrow", "cancelled_retained"] } },
+          { "name": "vehicleId", "in": "query", "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "Vendor earnings report, monthly trend, vehicle breakdown, and booking ledger" } }
+      }
+    },
+    "/vendors/payouts": {
+      "get": {
+        "tags": ["Vendor Payouts"],
+        "summary": "Get Vendor Payout History, Withdrawable Balance & Masked Bank Account",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "status", "in": "query", "schema": { "type": "string", "enum": ["all", "requested", "processing", "settled", "failed", "cancelled"] } }
+        ],
+        "responses": { "200": { "description": "Payout summary, bank account details, and withdrawal history" } }
+      }
+    },
+    "/vendors/payouts/bank-account": {
+      "put": {
+        "tags": ["Vendor Payouts"],
+        "summary": "Save or Update Encrypted Settlement Bank Account",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "Bank account updated" } }
+      }
+    },
+    "/vendors/payouts/request": {
+      "post": {
+        "tags": ["Vendor Payouts"],
+        "summary": "Request Bank Withdrawal from Settled Net Earnings",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "201": { "description": "Payout request created" } }
+      }
+    },
+    "/vendors/payouts/{payoutId}/cancel": {
+      "post": {
+        "tags": ["Vendor Payouts"],
+        "summary": "Cancel Requested Payout and Restore Withdrawable Balance",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "payoutId", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "Payout request cancelled" } }
+      }
+    },
+    "/vendors/payouts/admin/{payoutId}/process": {
+      "patch": {
+        "tags": ["Vendor Payouts"],
+        "summary": "Admin: Update Payout Settlement Status & UTR Reference",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "payoutId", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "Payout status updated" } }
+      }
+    },
+    "/vendors/analytics": {
+      "get": {
+        "tags": ["Vendor Analytics"],
+        "summary": "Get Most Rented Cars Leaderboard, Monthly Revenue Trends & Demand Breakdown",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "months", "in": "query", "schema": { "type": "integer", "minimum": 3, "maximum": 24, "default": 12 } },
+          { "name": "city", "in": "query", "schema": { "type": "string" } },
+          { "name": "category", "in": "query", "schema": { "type": "string" } },
+          { "name": "rentalMode", "in": "query", "schema": { "type": "string", "enum": ["all", "self_drive", "with_driver"] } }
+        ],
+        "responses": { "200": { "description": "Monthly revenue trends, most rented cars, category/city/mode breakdown" } }
+      }
+    },
+    "/support/vendor/overview": {
+      "get": {
+        "tags": ["Vendor Support"],
+        "summary": "Get Partner Support Desk Info, Vendor Categories, FAQs & Recent Fleet Bookings",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "Vendor support config and recent bookings" } }
+      }
+    },
+    "/support/tickets/{ticketId}/close": {
+      "patch": {
+        "tags": ["Support"],
+        "summary": "Mark Own Support Ticket as Closed",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "ticketId", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "Ticket marked closed" } }
+      }
+    },
+    "/admin/dashboard": {
+      "get": {
+        "tags": ["Admin Dashboard"],
+        "summary": "Get Platform-Wide Business Statistics (GMV, Revenue, Users, Vendors, Fleet, Moderation Backlog, Bookings)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "months", "in": "query", "schema": { "type": "integer", "minimum": 3, "maximum": 24, "default": 6 } }
+        ],
+        "responses": { "200": { "description": "Comprehensive marketplace statistics and monthly trends" } }
+      }
+    },
+    "/admin/users": {
+      "get": {
+        "tags": ["Admin User Management"],
+        "summary": "List Platform Users with Role, Status & Search Filters",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "role", "in": "query", "schema": { "type": "string", "enum": ["all", "customer", "vendor", "admin"] } },
+          { "name": "status", "in": "query", "schema": { "type": "string", "enum": ["all", "active", "blocked", "verified", "unverified"] } },
+          { "name": "search", "in": "query", "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "Users list and summary counts" } }
+      }
+    },
+    "/admin/users/{userId}": {
+      "get": {
+        "tags": ["Admin User Management"],
+        "summary": "Inspect Decrypted User Account Details, Linked KYC/Vendor Profile & Recent Bookings",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "userId", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "Full user inspection details" } }
+      }
+    },
+    "/admin/users/{userId}/block": {
+      "patch": {
+        "tags": ["Admin User Management"],
+        "summary": "Block or Unblock a User Account and Revoke Active JWT Sessions",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "userId", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "User block status updated" } }
+      }
+    },
+    "/vendors/admin/{vendorId}": {
+      "get": {
+        "tags": ["Admin Vendor Management"],
+        "summary": "Inspect Full Vendor Dossier (Registration Docs, KYC Docs, Bank, Fleet & Bookings)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "vendorId", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "Complete vendor dossier and fleet stats" } }
+      }
+    },
+    "/vehicles/admin/{vehicleId}": {
+      "get": {
+        "tags": ["Admin Car Management"],
+        "summary": "Inspect Full Car Listing Dossier (Specs, Vendor Status & RC/Insurance Docs)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "vehicleId", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "Complete vehicle listing inspection details" } }
+      }
+    },
+    "/vehicles/admin/{vehicleId}/status": {
+      "patch": {
+        "tags": ["Admin Car Management"],
+        "summary": "Deactivate or Reactivate a Car Listing by Admin",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "vehicleId", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "Vehicle active status updated" } }
+      }
+    },
+    "/catalog/categories": {
+      "get": {
+        "tags": ["Catalog Categories"],
+        "summary": "List Vehicle Categories with Assigned Car Counts",
+        "parameters": [
+          { "name": "includeInactive", "in": "query", "schema": { "type": "string", "enum": ["true", "false"] } }
+        ],
+        "responses": { "200": { "description": "Categories list" } }
+      },
+      "post": {
+        "tags": ["Catalog Categories"],
+        "summary": "Admin: Add New Vehicle Category",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "201": { "description": "Category created" } }
+      }
+    },
+    "/catalog/categories/{categoryId}": {
+      "patch": {
+        "tags": ["Catalog Categories"],
+        "summary": "Admin: Update / Hide / Rename Vehicle Category (Cascades to Vehicles)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "categoryId", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "Category updated" } }
+      },
+      "delete": {
+        "tags": ["Catalog Categories"],
+        "summary": "Admin: Delete Unused Vehicle Category",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "categoryId", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "Category deleted" } }
+      }
+    },
+    "/admin/bookings": {
+      "get": {
+        "tags": ["Admin Bookings"],
+        "summary": "List All Platform Bookings with Status, Payment, Mode, City & Search Filters",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "status", "in": "query", "schema": { "type": "string", "enum": ["all", "pending_payment", "confirmed", "ongoing", "completed", "cancelled"] } },
+          { "name": "paymentStatus", "in": "query", "schema": { "type": "string", "enum": ["all", "pending", "paid", "refunded", "partial_refund"] } },
+          { "name": "rentalMode", "in": "query", "schema": { "type": "string", "enum": ["all", "self_drive", "with_driver"] } },
+          { "name": "city", "in": "query", "schema": { "type": "string" } },
+          { "name": "search", "in": "query", "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "Bookings list, KPI summary, and cities" } }
+      }
+    },
+    "/admin/bookings/{bookingId}": {
+      "get": {
+        "tags": ["Admin Bookings"],
+        "summary": "Inspect Full Booking Dossier (Customer, KYC, Coordination, Payment & Refund)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "bookingId", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "Complete booking dossier" } }
+      }
+    },
+    "/admin/bookings/{bookingId}/cancel": {
+      "post": {
+        "tags": ["Admin Bookings"],
+        "summary": "Admin: Force Cancel Booking, Release Vehicle Dates & Process Refund",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "bookingId", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "Booking cancelled and refund triggered" } }
+      }
+    },
+    "/admin/bookings/{bookingId}/start": {
+      "post": {
+        "tags": ["Admin Bookings"],
+        "summary": "Admin: Mark Confirmed Booking as Ongoing",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "bookingId", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "Booking marked ongoing" } }
+      }
+    },
+    "/admin/bookings/{bookingId}/complete": {
+      "post": {
+        "tags": ["Admin Bookings"],
+        "summary": "Admin: Mark Booking Completed, Settle Deposit & Release Availability",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "bookingId", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "Booking marked completed" } }
+      }
+    },
+    "/admin/refunds": {
+      "get": {
+        "tags": ["Admin Refunds"],
+        "summary": "List & Filter All Customer Refunds with KPIs and Eligible Bookings",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": ["all", "requested", "approved", "processing", "processed", "rejected", "failed"]
+            }
+          },
+          { "name": "gateway", "in": "query", "schema": { "type": "string", "enum": ["all", "razorpay", "sandbox"] } },
+          { "name": "search", "in": "query", "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "Refund queue, summary counts, and eligible bookings" } }
+      },
+      "post": {
+        "tags": ["Admin Refunds"],
+        "summary": "Admin: Issue or Record Customer Refund for Eligible Paid Booking",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "201": { "description": "Refund record created" } }
+      }
+    },
+    "/admin/refunds/{refundId}": {
+      "get": {
+        "tags": ["Admin Refunds"],
+        "summary": "Inspect Complete Refund Dossier (Customer, Booking, Payment, Policy)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "refundId", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "Complete refund dossier" } }
+      }
+    },
+    "/admin/refunds/{refundId}/approve": {
+      "post": {
+        "tags": ["Admin Refunds"],
+        "summary": "Admin: Approve Refund Request (Optional Breakdown Adjustment)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "refundId", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "Refund approved" } }
+      }
+    },
+    "/admin/refunds/{refundId}/process": {
+      "post": {
+        "tags": ["Admin Refunds"],
+        "summary": "Admin: Process Refund via Razorpay/Sandbox or Manual Reference",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "refundId", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "Refund processed or submitted to gateway" } }
+      }
+    },
+    "/admin/refunds/{refundId}/reject": {
+      "post": {
+        "tags": ["Admin Refunds"],
+        "summary": "Admin: Reject Refund Request or Flag Gateway Failure",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "refundId", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "Refund rejected or marked failed" } }
+      }
+    },
+    "/admin/commission": {
+      "get": {
+        "tags": ["Admin Commission"],
+        "summary": "Get Platform Commission Configuration, Overrides, Metrics & History",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "Commission config & impact metrics" } }
+      },
+      "put": {
+        "tags": ["Admin Commission"],
+        "summary": "Update Global Platform Commission, Platform Fee, Tax & Payout Rules",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "Updated commission configuration" } }
+      }
+    },
+    "/admin/commission/overrides/category": {
+      "put": {
+        "tags": ["Admin Commission"],
+        "summary": "Set or Update Category-Specific Commission Override",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "Category override saved" } }
+      }
+    },
+    "/admin/commission/overrides/category/{category}": {
+      "delete": {
+        "tags": ["Admin Commission"],
+        "summary": "Remove Category-Specific Commission Override",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "category", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "Category override removed" } }
+      }
+    },
+    "/admin/commission/overrides/vendor": {
+      "put": {
+        "tags": ["Admin Commission"],
+        "summary": "Assign or Update Vendor Partner Commission Override",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "200": { "description": "Vendor override saved" } }
+      }
+    },
+    "/admin/commission/overrides/vendor/{vendorId}": {
+      "delete": {
+        "tags": ["Admin Commission"],
+        "summary": "Remove Vendor Partner Commission Override",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "vendorId", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "Vendor override removed" } }
+      }
+    },
+    "/admin/payouts": {
+      "get": {
+        "tags": ["Admin Payouts"],
+        "summary": "List & Filter Vendor Payout Requests with Settlement Balances & KPIs",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": ["all", "requested", "processing", "settled", "failed", "cancelled"]
+            }
+          },
+          { "name": "method", "in": "query", "schema": { "type": "string" } },
+          { "name": "search", "in": "query", "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "Payout queue, summary & vendor balances" } }
+      },
+      "post": {
+        "tags": ["Admin Payouts"],
+        "summary": "Admin: Initiate or Immediately Settle Vendor Payout",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "201": { "description": "Vendor payout created or settled" } }
+      }
+    },
+    "/admin/payouts/{payoutId}": {
+      "get": {
+        "tags": ["Admin Payouts"],
+        "summary": "Inspect Complete Vendor Settlement Dossier & Ledger",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "payoutId", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "Payout dossier with bank & earnings summary" } }
+      }
+    },
+    "/admin/payouts/{payoutId}/process": {
+      "post": {
+        "tags": ["Admin Payouts"],
+        "summary": "Admin: Transition Vendor Payout to Processing, Settled (with UTR), or Failed",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "payoutId", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "Payout status updated and vendor notified" } }
+      }
+    },
+    "/admin/coupons": {
+      "get": {
+        "tags": ["Admin Coupons"],
+        "summary": "List & Filter Discount Coupons & Campaigns with Redemption Telemetry",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "schema": { "type": "string", "enum": ["all", "active", "inactive", "expired", "scheduled"] }
+          },
+          { "name": "discountType", "in": "query", "schema": { "type": "string", "enum": ["all", "percentage", "flat"] } },
+          { "name": "search", "in": "query", "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "Coupons list and campaign summary" } }
+      },
+      "post": {
+        "tags": ["Admin Coupons"],
+        "summary": "Admin: Create Discount Code & Promotional Campaign",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "201": { "description": "Coupon created" } }
+      }
+    },
+    "/admin/coupons/{couponId}": {
+      "patch": {
+        "tags": ["Admin Coupons"],
+        "summary": "Admin: Update Coupon Code, Rules, Caps or Campaign Dates",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "couponId", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "Coupon updated" } }
+      },
+      "delete": {
+        "tags": ["Admin Coupons"],
+        "summary": "Admin: Delete Coupon Campaign",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "couponId", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "Coupon deleted" } }
+      }
+    },
+    "/admin/coupons/{couponId}/status": {
+      "patch": {
+        "tags": ["Admin Coupons"],
+        "summary": "Admin: Activate or Pause Coupon Campaign",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "couponId", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "Coupon status toggled" } }
+      }
+    },
+    "/admin/reviews": {
+      "get": {
+        "tags": ["Admin Reviews"],
+        "summary": "List & Filter Vehicle Reviews (Reported Queue, Status, Rating & Search)",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "status", "in": "query", "schema": { "type": "string", "enum": ["all", "published", "hidden"] } },
+          { "name": "reported", "in": "query", "schema": { "type": "string", "enum": ["all", "reported", "clean"] } },
+          { "name": "rating", "in": "query", "schema": { "type": "string", "enum": ["all", "5", "4", "3", "2", "1", "low"] } },
+          { "name": "search", "in": "query", "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "Reviews moderation list and summary counts" } }
+      }
+    },
+    "/admin/reviews/{reviewId}/moderate": {
+      "post": {
+        "tags": ["Admin Reviews"],
+        "summary": "Admin: Hide Review, Dismiss Report, or Restore Review & Recalculate Rating",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "reviewId", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "Review moderation applied" } }
+      }
+    },
+    "/admin/reviews/{reviewId}": {
+      "delete": {
+        "tags": ["Admin Reviews"],
+        "summary": "Admin: Permanently Delete Spam/Abusive Review & Recalculate Rating",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "reviewId", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "Review deleted" } }
+      }
+    },
+    "/admin/locations": {
+      "get": {
+        "tags": ["Admin Locations"],
+        "summary": "List All Cities & Synced Pickup Hubs with Fleet & Branch Counts",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "status", "in": "query", "schema": { "type": "string", "enum": ["all", "active", "inactive", "popular"] } },
+          { "name": "search", "in": "query", "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "Cities and pickup hubs list" } }
+      }
+    },
+    "/admin/locations/cities": {
+      "post": {
+        "tags": ["Admin Locations"],
+        "summary": "Admin: Create Operating City & Initial Pickup Points",
+        "security": [{ "bearerAuth": [] }],
+        "responses": { "201": { "description": "City & pickup points created" } }
+      }
+    },
+    "/admin/locations/cities/{cityId}": {
+      "patch": {
+        "tags": ["Admin Locations"],
+        "summary": "Admin: Update City, Popularity, Active State or Pickup Points",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "cityId", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "City updated and synced" } }
+      },
+      "delete": {
+        "tags": ["Admin Locations"],
+        "summary": "Admin: Delete Unused City & Pickup Points",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "cityId", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "City deleted" } }
+      }
+    },
+    "/admin/locations/cities/{cityId}/pickup-points": {
+      "put": {
+        "tags": ["Admin Locations"],
+        "summary": "Admin: Replace or Update Pickup Points for a City",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "cityId", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "Pickup points updated" } }
+      }
+    },
+    "/admin/drivers": {
+      "get": {
+        "tags": ["Admin Drivers"],
+        "summary": "List & Filter All Vendor Drivers with Verification, Licence & Trip Stats",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "verificationStatus", "in": "query", "schema": { "type": "string", "enum": ["all", "pending", "approved", "rejected"] } },
+          { "name": "activeState", "in": "query", "schema": { "type": "string", "enum": ["all", "active", "inactive"] } },
+          { "name": "licenseState", "in": "query", "schema": { "type": "string", "enum": ["all", "valid", "expired"] } },
+          { "name": "search", "in": "query", "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "Drivers list and summary" } }
+      }
+    },
+    "/admin/drivers/{driverId}": {
+      "get": {
+        "tags": ["Admin Drivers"],
+        "summary": "Inspect Complete Driver Verification Dossier, Documents & Assigned Trips",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "driverId", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "Complete driver verification dossier" } }
+      }
+    },
+    "/admin/drivers/{driverId}/verify": {
+      "patch": {
+        "tags": ["Admin Drivers"],
+        "summary": "Admin: Approve or Reject Driver Verification Documents",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "driverId", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "Driver verification updated and vendor notified" } }
+      }
+    },
+    "/admin/drivers/{driverId}/status": {
+      "patch": {
+        "tags": ["Admin Drivers"],
+        "summary": "Admin: Suspend or Reactivate Driver Record",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "name": "driverId", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "Driver active status updated" } }
+      }
+    }
+  }
+}

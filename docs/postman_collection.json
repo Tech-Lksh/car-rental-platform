@@ -1,0 +1,2069 @@
+{
+  "info": {
+    "name": "Car Rental Platform API",
+    "description": "Postman Collection for Car Rental Platform Backend. Auto-saves JWT token on Login and Verify OTP.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000/api", "type": "string" },
+    { "key": "token", "value": "", "type": "string" }
+  ],
+  "item": [
+    {
+      "name": "System",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/health"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"\",\n  \"email\": \"\",\n  \"phone\": \"\",\n  \"password\": \"\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/register"
+          }
+        },
+        {
+          "name": "Verify OTP",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const data = pm.response.json();",
+                  "if (data && data.token) { pm.collectionVariables.set('token', data.token); }"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identifier\": \"\",\n  \"otp\": \"\",\n  \"purpose\": \"register\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/verify-otp"
+          }
+        },
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const data = pm.response.json();",
+                  "if (data && data.token) { pm.collectionVariables.set('token', data.token); }"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identifier\": \"\",\n  \"password\": \"\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/login"
+          }
+        },
+        {
+          "name": "Send OTP",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identifier\": \"\",\n  \"purpose\": \"login\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/send-otp"
+          }
+        },
+        {
+          "name": "Reset Password",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identifier\": \"\",\n  \"otp\": \"\",\n  \"newPassword\": \"\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/reset-password"
+          }
+        },
+        {
+          "name": "Refresh Session",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/refresh"
+          }
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/logout"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Users & Profile",
+      "item": [
+        {
+          "name": "Get Profile",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/users/profile"
+          }
+        },
+        {
+          "name": "Update Profile",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"\",\n  \"phone\": \"\",\n  \"dateOfBirth\": \"\",\n  \"gender\": \"\",\n  \"city\": \"\",\n  \"address\": \"\",\n  \"pincode\": \"\",\n  \"emergencyContactName\": \"\",\n  \"emergencyContactPhone\": \"\"\n}"
+            },
+            "url": "{{baseUrl}}/users/profile"
+          }
+        },
+        {
+          "name": "Upload Profile Photo",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mimeType\": \"image/png\",\n  \"dataBase64\": \"\"\n}"
+            },
+            "url": "{{baseUrl}}/users/profile/photo"
+          }
+        },
+        {
+          "name": "Delete Profile Photo",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/users/profile/photo"
+          }
+        },
+        {
+          "name": "Get Wishlist (Favourite Cars)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/users/wishlist"
+          }
+        },
+        {
+          "name": "Toggle Favourite Car",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/users/wishlist/:vehicleId/toggle"
+          }
+        },
+        {
+          "name": "Remove Favourite Car",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/users/wishlist/:vehicleId"
+          }
+        }
+      ]
+    },
+    {
+      "name": "KYC",
+      "item": [
+        {
+          "name": "Get My KYC",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/kyc/me"
+          }
+        },
+        {
+          "name": "Submit KYC",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identityType\": \"\",\n  \"identityNumber\": \"\",\n  \"identityFrontImage\": { \"mimeType\": \"image/png\", \"dataBase64\": \"\" },\n  \"identityBackImage\": \"\",\n  \"drivingLicenseNumber\": \"\",\n  \"dlFullName\": \"\",\n  \"dlIssueDate\": \"\",\n  \"dlExpiryDate\": \"\",\n  \"dlIssuingState\": \"\",\n  \"dlFrontImage\": { \"mimeType\": \"image/png\", \"dataBase64\": \"\" },\n  \"dlBackImage\": \"\"\n}"
+            },
+            "url": "{{baseUrl}}/kyc/submit"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Bookings",
+      "item": [
+        {
+          "name": "Get Booking Quote",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"vehicleId\": \"\",\n  \"rentalMode\": \"self_drive\",\n  \"pickupDate\": \"\",\n  \"pickupTime\": \"09:00\",\n  \"returnDate\": \"\",\n  \"returnTime\": \"09:00\",\n  \"pickupLocation\": \"\",\n  \"returnLocation\": \"\",\n  \"tripNotes\": \"\",\n  \"couponCode\": \"\",\n  \"selectedAddOns\": []\n}"
+            },
+            "url": "{{baseUrl}}/bookings/quote"
+          }
+        },
+        {
+          "name": "Create Booking",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"vehicleId\": \"\",\n  \"rentalMode\": \"self_drive\",\n  \"pickupDate\": \"\",\n  \"pickupTime\": \"09:00\",\n  \"returnDate\": \"\",\n  \"returnTime\": \"09:00\",\n  \"pickupLocation\": \"\",\n  \"returnLocation\": \"\",\n  \"tripNotes\": \"\",\n  \"couponCode\": \"\",\n  \"selectedAddOns\": []\n}"
+            },
+            "url": "{{baseUrl}}/bookings"
+          }
+        },
+        {
+          "name": "Get My Bookings",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/bookings/my?bucket=all",
+              "host": ["{{baseUrl}}"],
+              "path": ["bookings", "my"],
+              "query": [{ "key": "bucket", "value": "all" }]
+            }
+          }
+        },
+        {
+          "name": "Cancellation Preview",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/bookings/:bookingId/cancellation-preview"
+          }
+        },
+        {
+          "name": "Cancel Booking",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Change of plans\"\n}"
+            },
+            "url": "{{baseUrl}}/bookings/:bookingId/cancel"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Payments & Checkout",
+      "item": [
+        {
+          "name": "Create Payment Order",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bookingId\": \"\"\n}"
+            },
+            "url": "{{baseUrl}}/payments/create-order"
+          }
+        },
+        {
+          "name": "Verify Payment",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bookingId\": \"\",\n  \"razorpay_order_id\": \"\",\n  \"razorpay_payment_id\": \"\",\n  \"razorpay_signature\": \"\"\n}"
+            },
+            "url": "{{baseUrl}}/payments/verify"
+          }
+        },
+        {
+          "name": "Get Booking Payments",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/payments/booking/:bookingId"
+          }
+        },
+        {
+          "name": "Get My Refunds",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/payments/refunds/my"
+          }
+        },
+        {
+          "name": "Get Booking Refund Status",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/payments/refunds/booking/:bookingId"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reviews",
+      "item": [
+        {
+          "name": "Get Vehicle Reviews",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/reviews/vehicle/:vehicleId"
+          }
+        },
+        {
+          "name": "Submit Booking Review",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bookingId\": \"\",\n  \"rating\": 5,\n  \"cleanlinessRating\": 5,\n  \"driverOrHandoverRating\": 5,\n  \"title\": \"Smooth trip\",\n  \"comment\": \"Clean car and punctual handover.\"\n}"
+            },
+            "url": "{{baseUrl}}/reviews"
+          }
+        },
+        {
+          "name": "Get My Reviews",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/reviews/my"
+          }
+        },
+        {
+          "name": "Report Review",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Inappropriate content\"\n}"
+            },
+            "url": "{{baseUrl}}/reviews/:reviewId/report"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Notifications",
+      "item": [
+        {
+          "name": "Get My Notifications",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": {
+              "raw": "{{baseUrl}}/notifications/my?category=all",
+              "host": ["{{baseUrl}}"],
+              "path": ["notifications", "my"],
+              "query": [{ "key": "category", "value": "all" }]
+            }
+          }
+        },
+        {
+          "name": "Mark Notification Read",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/notifications/:notificationId/read"
+          }
+        },
+        {
+          "name": "Mark All Notifications Read",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/notifications/read-all"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Support",
+      "item": [
+        {
+          "name": "Get Support Info & FAQs",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/support/info"
+          }
+        },
+        {
+          "name": "Submit Public Contact Form",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"contactName\": \"\",\n  \"contactEmail\": \"\",\n  \"contactPhone\": \"\",\n  \"category\": \"General Inquiry\",\n  \"subject\": \"\",\n  \"description\": \"\"\n}"
+            },
+            "url": "{{baseUrl}}/support/contact"
+          }
+        },
+        {
+          "name": "Get My Support Tickets",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/support/tickets/my?status=all"
+          }
+        },
+        {
+          "name": "Create Support Ticket / Complaint",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"support_ticket\",\n  \"category\": \"Booking Issue\",\n  \"priority\": \"medium\",\n  \"bookingId\": \"\",\n  \"subject\": \"\",\n  \"description\": \"\"\n}"
+            },
+            "url": "{{baseUrl}}/support/tickets"
+          }
+        },
+        {
+          "name": "Reply to Support Ticket",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"text\": \"\"\n}"
+            },
+            "url": "{{baseUrl}}/support/tickets/:ticketId/reply"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Drivers (Vendor & Admin Verification)",
+      "item": [
+        {
+          "name": "Register Driver (Vendor)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"\",\n  \"phone\": \"\",\n  \"licenseNumber\": \"\",\n  \"licenseExpiryDate\": \"\",\n  \"issuingState\": \"\",\n  \"experienceYears\": 3,\n  \"languages\": [\"Hindi\", \"English\"],\n  \"licenseFrontImage\": { \"mimeType\": \"image/png\", \"dataBase64\": \"\" },\n  \"aadhaarOrIdImage\": { \"mimeType\": \"image/png\", \"dataBase64\": \"\" }\n}"
+            },
+            "url": "{{baseUrl}}/drivers"
+          }
+        },
+        {
+          "name": "Get Driver Config",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/drivers/vendor/config"
+          }
+        },
+        {
+          "name": "List My Drivers (Vendor)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/drivers/vendor/my?status=all"
+          }
+        },
+        {
+          "name": "Update Driver (Vendor)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": "{{baseUrl}}/drivers/:driverId"
+          }
+        },
+        {
+          "name": "Toggle Driver Availability (Vendor)",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/drivers/:driverId/toggle-availability"
+          }
+        },
+        {
+          "name": "Delete Driver (Vendor)",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/drivers/:driverId"
+          }
+        },
+        {
+          "name": "Assign Verified Driver to Booking (Vendor)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"driverId\": \"\"\n}"
+            },
+            "url": "{{baseUrl}}/drivers/assign/:bookingId"
+          }
+        },
+        {
+          "name": "List Drivers Queue (Admin)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/drivers/admin/list?status=pending"
+          }
+        },
+        {
+          "name": "Verify Driver (Admin)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"approved\",\n  \"rejectionReason\": \"\"\n}"
+            },
+            "url": "{{baseUrl}}/drivers/admin/:driverId/verify"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Catalog",
+      "item": [
+        {
+          "name": "Get Home Catalog",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/catalog/home"
+          }
+        },
+        {
+          "name": "Get Cities",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/catalog/cities"
+          }
+        },
+        {
+          "name": "Create City (Admin)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Chandigarh\",\n  \"state\": \"Chandigarh\",\n  \"country\": \"India\",\n  \"isPopular\": true,\n  \"isActive\": true,\n  \"sortOrder\": 11\n}"
+            },
+            "url": "{{baseUrl}}/catalog/cities"
+          }
+        },
+        {
+          "name": "Get Locations",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/catalog/locations"
+          }
+        },
+        {
+          "name": "Search & Filter Vehicles",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/catalog/vehicles?city=&pickupLocation=&dropoffLocation=&pickupDate=&returnDate=&category=&brand=&fuel=&transmission=&minPrice=&maxPrice=&sortBy=rating&rentalMode=&page=1&limit=9",
+              "host": ["{{baseUrl}}"],
+              "path": ["catalog", "vehicles"],
+              "query": [
+                { "key": "city", "value": "", "disabled": true },
+                { "key": "pickupLocation", "value": "", "disabled": true },
+                { "key": "dropoffLocation", "value": "", "disabled": true },
+                { "key": "pickupDate", "value": "", "disabled": true },
+                { "key": "returnDate", "value": "", "disabled": true },
+                { "key": "category", "value": "", "disabled": true },
+                { "key": "brand", "value": "", "disabled": true },
+                { "key": "fuel", "value": "", "disabled": true },
+                { "key": "transmission", "value": "", "disabled": true },
+                { "key": "minPrice", "value": "", "disabled": true },
+                { "key": "maxPrice", "value": "", "disabled": true },
+                { "key": "sortBy", "value": "rating" },
+                { "key": "rentalMode", "value": "", "disabled": true },
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "9" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Car Details",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/catalog/vehicles/:vehicleId?pickupDate=&returnDate=",
+              "host": ["{{baseUrl}}"],
+              "path": ["catalog", "vehicles", ":vehicleId"],
+              "variable": [{ "key": "vehicleId", "value": "" }],
+              "query": [
+                { "key": "pickupDate", "value": "", "disabled": true },
+                { "key": "returnDate", "value": "", "disabled": true }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Vendors",
+      "item": [
+        {
+          "name": "Get Vendor Registration Config",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/vendors/config"
+          }
+        },
+        {
+          "name": "Register Vendor (Individual / Company)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/vendors/register"
+          }
+        },
+        {
+          "name": "Get Vendor Dashboard Summary",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/vendors/dashboard"
+          }
+        },
+        {
+          "name": "Get My Vendor Profile",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/vendors/me"
+          }
+        },
+        {
+          "name": "Update My Vendor Profile",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/vendors/me"
+          }
+        },
+        {
+          "name": "List Vendors (Admin)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/vendors/admin/list"
+          }
+        },
+        {
+          "name": "Verify Vendor (Admin)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/vendors/admin/:vendorId/verify"
+          }
+        },
+        {
+          "name": "Get My Vendor KYC",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/vendors/kyc"
+          }
+        },
+        {
+          "name": "Submit / Update Vendor KYC",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/vendors/kyc"
+          }
+        },
+        {
+          "name": "List Vendor KYC Queue (Admin)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/vendors/kyc/admin/list"
+          }
+        },
+        {
+          "name": "Review Vendor KYC (Admin)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/vendors/kyc/admin/:vendorId/review"
+          }
+        },
+        {
+          "name": "List Vendor Branches",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/vendors/branches"
+          }
+        },
+        {
+          "name": "Create Vendor Branch",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/vendors/branches"
+          }
+        },
+        {
+          "name": "Update Vendor Branch",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/vendors/branches/:branchId"
+          }
+        },
+        {
+          "name": "Toggle Vendor Branch Status",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/vendors/branches/:branchId/toggle"
+          }
+        },
+        {
+          "name": "Delete Vendor Branch",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/vendors/branches/:branchId"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Vendor Cars",
+      "item": [
+        {
+          "name": "Get Car Management Config",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/vehicles/vendor/config"
+          }
+        },
+        {
+          "name": "List My Cars",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/vehicles/vendor/my"
+          }
+        },
+        {
+          "name": "Add Car",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/vehicles"
+          }
+        },
+        {
+          "name": "Edit Car",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/vehicles/:vehicleId"
+          }
+        },
+        {
+          "name": "Deactivate / Activate Car",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/vehicles/:vehicleId/toggle"
+          }
+        },
+        {
+          "name": "Delete Car",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/vehicles/:vehicleId"
+          }
+        },
+        {
+          "name": "List Fleet Car Documents",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/vehicles/documents/my"
+          }
+        },
+        {
+          "name": "Get Car RC/Insurance/Permits",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/vehicles/:vehicleId/documents"
+          }
+        },
+        {
+          "name": "Upload / Update Car Documents",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/vehicles/:vehicleId/documents"
+          }
+        },
+        {
+          "name": "Review Car Documents (Admin)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/vehicles/admin/:vehicleId/documents/review"
+          }
+        },
+        {
+          "name": "Get Car Photos",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/vehicles/:vehicleId/photos"
+          }
+        },
+        {
+          "name": "Upload Car Photos",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/vehicles/:vehicleId/photos"
+          }
+        },
+        {
+          "name": "Set Cover Photo",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/vehicles/:vehicleId/photos/primary"
+          }
+        },
+        {
+          "name": "Reorder Car Photos",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/vehicles/:vehicleId/photos/reorder"
+          }
+        },
+        {
+          "name": "Delete Car Photo",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/vehicles/:vehicleId/photos/:photoIndex"
+          }
+        },
+        {
+          "name": "Get Car Availability Calendar",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/vehicles/:vehicleId/availability"
+          }
+        },
+        {
+          "name": "Block Car Dates",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/vehicles/:vehicleId/availability/block"
+          }
+        },
+        {
+          "name": "Unblock Car Dates",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/vehicles/:vehicleId/availability/:blockId"
+          }
+        },
+        {
+          "name": "Get Fleet Pricing",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/vehicles/pricing/my"
+          }
+        },
+        {
+          "name": "Update Car Daily/Weekend/Weekly Pricing",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/vehicles/:vehicleId/pricing"
+          }
+        },
+        {
+          "name": "Bulk Fleet Pricing Adjustment",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/vehicles/pricing/bulk"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Vendor Bookings",
+      "item": [
+        {
+          "name": "List Vendor Bookings",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/vendors/bookings"
+          }
+        },
+        {
+          "name": "Accept Booking",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/vendors/bookings/:bookingId/accept"
+          }
+        },
+        {
+          "name": "Reject Booking",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/vendors/bookings/:bookingId/reject"
+          }
+        },
+        {
+          "name": "Start Trip (Handover)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/vendors/bookings/:bookingId/start-trip"
+          }
+        },
+        {
+          "name": "Complete Trip & Settle Deposit",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/vendors/bookings/:bookingId/complete-trip"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Vendor Pickups",
+      "item": [
+        {
+          "name": "Get Pickup Config",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/vendors/pickups/config"
+          }
+        },
+        {
+          "name": "List Pickup & Return Queue",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/vendors/pickups?focus=all"
+          }
+        },
+        {
+          "name": "Update Pickup Coordination",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"pickupStage\": \"ready_for_pickup\",\n  \"pickupCoordinatorName\": \"Rohan Desk\",\n  \"pickupCoordinatorPhone\": \"+919876543210\",\n  \"pickupInstructions\": \"Meet at Terminal 1 Counter B2\",\n  \"generateHandoverOtp\": true\n}"
+            },
+            "url": "{{baseUrl}}/vendors/pickups/:bookingId/coordination"
+          }
+        },
+        {
+          "name": "Record Pickup Handover",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"odometerStartKm\": 14520,\n  \"fuelLevelStart\": \"Full (100%)\",\n  \"pickupInspectionNotes\": \"Clean exterior, spare wheel checked\"\n}"
+            },
+            "url": "{{baseUrl}}/vendors/pickups/:bookingId/handover"
+          }
+        },
+        {
+          "name": "Record Return Inspection",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"odometerEndKm\": 14840,\n  \"fuelLevelEnd\": \"Full (100%)\",\n  \"extraChargesDeducted\": 0,\n  \"lateHours\": 0,\n  \"damageReported\": false,\n  \"returnInspectionNotes\": \"Returned in clean condition\"\n}"
+            },
+            "url": "{{baseUrl}}/vendors/pickups/:bookingId/return"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Vehicle Maintenance",
+      "item": [
+        {
+          "name": "Get Maintenance Config",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/vehicles/maintenance/config"
+          }
+        },
+        {
+          "name": "List Fleet Maintenance Jobs",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/vehicles/maintenance?status=all"
+          }
+        },
+        {
+          "name": "Schedule Maintenance Job",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"vehicleId\": \"<vehicleId>\",\n  \"serviceTitle\": \"20,000 km Periodic Service\",\n  \"maintenanceType\": \"Scheduled Periodic Service\",\n  \"priority\": \"medium\",\n  \"scheduledDate\": \"2026-12-10\",\n  \"expectedEndDate\": \"2026-12-11\",\n  \"odometerKm\": 20150,\n  \"estimatedCost\": 4500,\n  \"blockVehicleDates\": true,\n  \"workshopName\": \"Bosch Car Service\",\n  \"workshopContactPhone\": \"9876543210\"\n}"
+            },
+            "url": "{{baseUrl}}/vehicles/maintenance"
+          }
+        },
+        {
+          "name": "Update Maintenance Job",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"priority\": \"high\",\n  \"estimatedCost\": 5200\n}"
+            },
+            "url": "{{baseUrl}}/vehicles/maintenance/:maintenanceId"
+          }
+        },
+        {
+          "name": "Complete & Release Maintenance Job",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"completed\",\n  \"actualCost\": 4950,\n  \"invoiceReference\": \"INV-SVC-2026-014\",\n  \"nextServiceDueKm\": 30150,\n  \"nextServiceDueDate\": \"2027-06-10\"\n}"
+            },
+            "url": "{{baseUrl}}/vehicles/maintenance/:maintenanceId/status"
+          }
+        },
+        {
+          "name": "Delete Maintenance Job",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/vehicles/maintenance/:maintenanceId"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Vendor Earnings",
+      "item": [
+        {
+          "name": "Get Gross, Commission & Net Earnings Report",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/vendors/earnings?period=all&settlement=all"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Vendor Payouts",
+      "item": [
+        {
+          "name": "Get Payouts History & Bank Account",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/vendors/payouts?status=all"
+          }
+        },
+        {
+          "name": "Update Settlement Bank Account",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bankAccountHolderName\": \"DriveIndia Fleet Partners LLP\",\n  \"bankName\": \"HDFC Bank\",\n  \"bankAccountNumber\": \"50200012345678\",\n  \"confirmBankAccountNumber\": \"50200012345678\",\n  \"bankIfscCode\": \"HDFC0001234\"\n}"
+            },
+            "url": "{{baseUrl}}/vendors/payouts/bank-account"
+          }
+        },
+        {
+          "name": "Request Bank Payout",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 2500,\n  \"transferMethod\": \"IMPS\",\n  \"notes\": \"Weekly settlement\"\n}"
+            },
+            "url": "{{baseUrl}}/vendors/payouts/request"
+          }
+        },
+        {
+          "name": "Cancel Requested Payout",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/vendors/payouts/:payoutId/cancel"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Vendor Analytics",
+      "item": [
+        {
+          "name": "Get Most Rented Cars & Monthly Revenue Analytics",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/vendors/analytics?months=12&city=all&category=all&rentalMode=all"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Vendor Support",
+      "item": [
+        {
+          "name": "Get Vendor Support Desk Overview",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/support/vendor/overview"
+          }
+        },
+        {
+          "name": "Submit Support Ticket to Admin",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"support_ticket\",\n  \"category\": \"Payout & Settlement\",\n  \"priority\": \"high\",\n  \"subject\": \"Settlement inquiry for completed bookings\",\n  \"description\": \"Please review payout PO-261206-XXXX status for this week's settled trips.\"\n}"
+            },
+            "url": "{{baseUrl}}/support/tickets"
+          }
+        },
+        {
+          "name": "List My Support Tickets",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/support/tickets/my?status=all"
+          }
+        },
+        {
+          "name": "Reply to Support Ticket",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"text\": \"Attached updated RC document scan as requested.\"\n}"
+            },
+            "url": "{{baseUrl}}/support/tickets/:ticketId/reply"
+          }
+        },
+        {
+          "name": "Close Support Ticket",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/support/tickets/:ticketId/close"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin Dashboard",
+      "item": [
+        {
+          "name": "Get Overall Business Statistics",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/admin/dashboard?months=6"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin User Management",
+      "item": [
+        {
+          "name": "List Platform Users",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/admin/users?role=all&status=all"
+          }
+        },
+        {
+          "name": "Inspect User Details",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/admin/users/:userId"
+          }
+        },
+        {
+          "name": "Block User Account",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"isBlocked\": true,\n  \"reason\": \"Policy violation during booking audit\"\n}"
+            },
+            "url": "{{baseUrl}}/admin/users/:userId/block"
+          }
+        },
+        {
+          "name": "Unblock User Account",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"isBlocked\": false,\n  \"reason\": \"\"\n}"
+            },
+            "url": "{{baseUrl}}/admin/users/:userId/block"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin Vendor Management",
+      "item": [
+        {
+          "name": "List Vendors with KYC & Search Filter",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/vendors/admin/list"
+          }
+        },
+        {
+          "name": "Inspect Vendor Dossier",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/vendors/admin/:vendorId"
+          }
+        },
+        {
+          "name": "Verify Vendor KYC Documents",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identityStatus\": \"approved\",\n  \"businessDocStatus\": \"approved\",\n  \"overallStatus\": \"approved\",\n  \"approveVendor\": false\n}"
+            },
+            "url": "{{baseUrl}}/vendors/kyc/admin/:vendorId/review"
+          }
+        },
+        {
+          "name": "Approve / Reject / Suspend Vendor",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"approvalStatus\": \"suspended\",\n  \"rejectionReason\": \"Pending vehicle safety compliance re-audit\"\n}"
+            },
+            "url": "{{baseUrl}}/vendors/admin/:vendorId/verify"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin Car Management",
+      "item": [
+        {
+          "name": "List Car Listings (Admin)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/vehicles/admin/list"
+          }
+        },
+        {
+          "name": "Inspect Car Listing & Documents",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/vehicles/admin/:vehicleId"
+          }
+        },
+        {
+          "name": "Approve / Reject Car Listing",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"approvalStatus\": \"approved\",\n  \"rejectionReason\": \"\"\n}"
+            },
+            "url": "{{baseUrl}}/vehicles/admin/:vehicleId/verify"
+          }
+        },
+        {
+          "name": "Deactivate / Reactivate Car Listing",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"isActive\": false,\n  \"reason\": \"Expired insurance policy pending renewal\"\n}"
+            },
+            "url": "{{baseUrl}}/vehicles/admin/:vehicleId/status"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin Category Management",
+      "item": [
+        {
+          "name": "List All Categories",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/catalog/categories?includeInactive=true"
+          }
+        },
+        {
+          "name": "Create Vehicle Category",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Electric SUV\",\n  \"description\": \"Zero-emission electric SUVs and crossovers\",\n  \"sortOrder\": 7,\n  \"isActive\": true\n}"
+            },
+            "url": "{{baseUrl}}/catalog/categories"
+          }
+        },
+        {
+          "name": "Update / Toggle Vehicle Category",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"isActive\": true,\n  \"sortOrder\": 5\n}"
+            },
+            "url": "{{baseUrl}}/catalog/categories/:categoryId"
+          }
+        },
+        {
+          "name": "Delete Unused Category",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/catalog/categories/:categoryId"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin Bookings Management",
+      "item": [
+        {
+          "name": "List All Bookings",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/admin/bookings?status=all&paymentStatus=all"
+          }
+        },
+        {
+          "name": "Inspect Booking Dossier",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/admin/bookings/:bookingId"
+          }
+        },
+        {
+          "name": "Admin Cancel Booking & Refund",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Vehicle breakdown before trip start\",\n  \"refundType\": \"full\"\n}"
+            },
+            "url": "{{baseUrl}}/admin/bookings/:bookingId/cancel"
+          }
+        },
+        {
+          "name": "Admin Mark Trip Ongoing",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" }
+            ],
+            "url": "{{baseUrl}}/admin/bookings/:bookingId/start"
+          }
+        },
+        {
+          "name": "Admin Mark Trip Completed",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"extraChargesDeducted\": 0,\n  \"notes\": \"Verified return via support ticket\"\n}"
+            },
+            "url": "{{baseUrl}}/admin/bookings/:bookingId/complete"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin Refunds",
+      "item": [
+        {
+          "name": "List Refunds (Admin)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/admin/refunds?status=all&gateway=all"
+          }
+        },
+        {
+          "name": "Get Refund Details (Admin)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/admin/refunds/:refundId"
+          }
+        },
+        {
+          "name": "Issue / Record Refund (Admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bookingId\": \"<bookingId>\",\n  \"amount\": 2500,\n  \"reason\": \"Support-approved security deposit return\",\n  \"initialStatus\": \"approved\"\n}"
+            },
+            "url": "{{baseUrl}}/admin/refunds"
+          }
+        },
+        {
+          "name": "Approve Refund (Admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"adminNotes\": \"Verified cancellation policy eligibility\"\n}"
+            },
+            "url": "{{baseUrl}}/admin/refunds/:refundId/approve"
+          }
+        },
+        {
+          "name": "Process Refund (Admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mode\": \"auto\",\n  \"adminNotes\": \"Settled to original payment method\"\n}"
+            },
+            "url": "{{baseUrl}}/admin/refunds/:refundId/process"
+          }
+        },
+        {
+          "name": "Reject / Fail Refund (Admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Duplicate claim or policy deduction applied\",\n  \"markAsFailed\": false\n}"
+            },
+            "url": "{{baseUrl}}/admin/refunds/:refundId/reject"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin Commission",
+      "item": [
+        {
+          "name": "Get Platform Commission Config",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/admin/commission"
+          }
+        },
+        {
+          "name": "Update Global Commission Policy",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"vendorCommissionPercent\": 15,\n  \"platformFee\": 99,\n  \"taxLabel\": \"GST\",\n  \"taxPercent\": 18,\n  \"differentDropoffFee\": 350,\n  \"minimumPayoutAmount\": 500,\n  \"payoutSettlementDays\": 2,\n  \"note\": \"Standard platform rate\"\n}"
+            },
+            "url": "{{baseUrl}}/admin/commission"
+          }
+        },
+        {
+          "name": "Upsert Category Commission Override",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"category\": \"SUV\",\n  \"commissionPercent\": 14\n}"
+            },
+            "url": "{{baseUrl}}/admin/commission/overrides/category"
+          }
+        },
+        {
+          "name": "Delete Category Commission Override",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/admin/commission/overrides/category/SUV"
+          }
+        },
+        {
+          "name": "Upsert Vendor Commission Override",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"vendorId\": \"<vendorId>\",\n  \"commissionPercent\": 12,\n  \"note\": \"Gold Fleet Partner tier\"\n}"
+            },
+            "url": "{{baseUrl}}/admin/commission/overrides/vendor"
+          }
+        },
+        {
+          "name": "Delete Vendor Commission Override",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/admin/commission/overrides/vendor/:vendorId"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin Payouts",
+      "item": [
+        {
+          "name": "List Vendor Payouts & Balances (Admin)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/admin/payouts?status=all&method=all"
+          }
+        },
+        {
+          "name": "Get Payout Details (Admin)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/admin/payouts/:payoutId"
+          }
+        },
+        {
+          "name": "Initiate / Settle Vendor Payout (Admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"vendorId\": \"<vendorId>\",\n  \"amount\": 4250,\n  \"transferMethod\": \"IMPS\",\n  \"initialStatus\": \"settled\",\n  \"notes\": \"Weekly vendor settlement batch\"\n}"
+            },
+            "url": "{{baseUrl}}/admin/payouts"
+          }
+        },
+        {
+          "name": "Process / Settle / Fail Payout (Admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"settled\",\n  \"utrReference\": \"UTR1234567890\",\n  \"notes\": \"Transferred via IMPS\"\n}"
+            },
+            "url": "{{baseUrl}}/admin/payouts/:payoutId/process"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin Coupons & Campaigns",
+      "item": [
+        {
+          "name": "List Coupons & Campaigns (Admin)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/admin/coupons?status=all&discountType=all"
+          }
+        },
+        {
+          "name": "Create Coupon Campaign (Admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"SUMMER20\",\n  \"campaignName\": \"Summer Roadtrip 2026\",\n  \"badge\": \"SAVE 20%\",\n  \"title\": \"20% Off Weekend Getaways\",\n  \"description\": \"Enjoy 20% off rentals above INR 2000 up to INR 1200.\",\n  \"theme\": \"blue\",\n  \"discountType\": \"percentage\",\n  \"discountValue\": 20,\n  \"minOrderAmount\": 2000,\n  \"maxDiscountAmount\": 1200,\n  \"usageLimit\": 500,\n  \"showOnHome\": true,\n  \"isActive\": true\n}"
+            },
+            "url": "{{baseUrl}}/admin/coupons"
+          }
+        },
+        {
+          "name": "Update Coupon Campaign (Admin)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"discountValue\": 25,\n  \"badge\": \"SAVE 25%\"\n}"
+            },
+            "url": "{{baseUrl}}/admin/coupons/:couponId"
+          }
+        },
+        {
+          "name": "Toggle Coupon Status (Admin)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"isActive\": false\n}"
+            },
+            "url": "{{baseUrl}}/admin/coupons/:couponId/status"
+          }
+        },
+        {
+          "name": "Delete Coupon Campaign (Admin)",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/admin/coupons/:couponId"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin Reviews Moderation",
+      "item": [
+        {
+          "name": "List Reported & All Reviews (Admin)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/admin/reviews?reported=reported&status=all"
+          }
+        },
+        {
+          "name": "Moderate Review (Hide / Dismiss / Restore)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"action\": \"hide\",\n  \"moderationNotes\": \"Abusive language violating community guidelines\"\n}"
+            },
+            "url": "{{baseUrl}}/admin/reviews/:reviewId/moderate"
+          }
+        },
+        {
+          "name": "Delete Spam Review (Admin)",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/admin/reviews/:reviewId"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin Locations & Pickup Points",
+      "item": [
+        {
+          "name": "List Cities & Pickup Points (Admin)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/admin/locations?status=all"
+          }
+        },
+        {
+          "name": "Add Operating City & Pickup Points (Admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Jaipur\",\n  \"state\": \"Rajasthan\",\n  \"country\": \"India\",\n  \"isPopular\": true,\n  \"isActive\": true,\n  \"sortOrder\": 6,\n  \"pickupPoints\": [\"Jaipur Airport Terminal 2\", \"MI Road Hub\", \"Sindhi Camp Bus Stand\"]\n}"
+            },
+            "url": "{{baseUrl}}/admin/locations/cities"
+          }
+        },
+        {
+          "name": "Update City & Status (Admin)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"isPopular\": true,\n  \"isActive\": true\n}"
+            },
+            "url": "{{baseUrl}}/admin/locations/cities/:cityId"
+          }
+        },
+        {
+          "name": "Update City Pickup Points (Admin)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"pickupPoints\": [\"Jaipur Airport Terminal 2\", \"MI Road Hub\", \"Vaishali Nagar Station\"]\n}"
+            },
+            "url": "{{baseUrl}}/admin/locations/cities/:cityId/pickup-points"
+          }
+        },
+        {
+          "name": "Delete City (Admin)",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/admin/locations/cities/:cityId"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin Driver Management",
+      "item": [
+        {
+          "name": "List Drivers (Admin)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/admin/drivers?verificationStatus=all&activeState=all&licenseState=all"
+          }
+        },
+        {
+          "name": "Inspect Driver Dossier (Admin)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/admin/drivers/:driverId"
+          }
+        },
+        {
+          "name": "Verify / Reject Driver (Admin)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"approved\"\n}"
+            },
+            "url": "{{baseUrl}}/admin/drivers/:driverId/verify"
+          }
+        },
+        {
+          "name": "Suspend / Reactivate Driver (Admin)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"isActive\": false,\n  \"reason\": \"Pending compliance audit\"\n}"
+            },
+            "url": "{{baseUrl}}/admin/drivers/:driverId/status"
+          }
+        }
+      ]
+    }
+  ]
+}
