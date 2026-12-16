@@ -1,3 +1,4 @@
+
 {
   "name": "backend",
   "version": "1.0.0",
@@ -7,8 +8,7 @@
     "dev": "nodemon src/server.js",
     "start": "node src/server.js",
     "seed:cities": "node src/scripts/seedCities.js",
-    "seed:config": "node src/scripts/seedPlatformConfig.js",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "seed:config": "node src/scripts/seedPlatformConfig.js"
   },
   "keywords": [],
   "author": "",
