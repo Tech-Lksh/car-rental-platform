@@ -1,0 +1,110 @@
+name: Reusable Node.js CI
+
+on:
+  workflow_call:
+    inputs:
+      node-version:
+        description: "Node.js version to use"
+        required: false
+        type: string
+        default: "20"
+      working-directory:
+        description: "Directory containing package.json"
+        required: false
+        type: string
+        default: "."
+      install-command:
+        description: "Command to install dependencies"
+        required: false
+        type: string
+        default: "npm ci"
+      test-command:
+        description: "Command to run tests (leave empty to skip)"
+        required: false
+        type: string
+        default: "npm test"
+      build-command:
+        description: "Optional build command (leave empty to skip)"
+        required: false
+        type: string
+        default: ""
+      cache-dependency-path:
+        description: "Path to package-lock.json for npm caching"
+        required: false
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    name: Build & Test (${{ inputs.working-directory }})
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Validate working directory and lockfile
+        id: validate
+        shell: bash
+        env:
+          WORKING_DIRECTORY: ${{ inputs.working-directory }}
+          CACHE_DEPENDENCY_PATH: ${{ inputs.cache-dependency-path }}
+        run: |
+          set -euo pipefail
+          repo_root="$(realpath -e .)"
+          directory="$WORKING_DIRECTORY"
+          [[ -n "$directory" && "$directory" != /* && "$directory" != .. && "$directory" != ../* && "$directory" != */.. && "$directory" != */../* ]] || { echo "::error::working-directory must be a relative path inside the repository."; exit 1; }
+          resolved="$(realpath -e -- "$directory")"
+          [[ "$resolved" == "$repo_root" || "$resolved" == "$repo_root"/* ]] || { echo "::error::working-directory resolves outside the repository."; exit 1; }
+          [[ -f "$resolved/package.json" ]] || { echo "::error::No package.json found in working-directory '$directory'."; exit 1; }
+          package_resolved="$(realpath -e -- "$resolved/package.json")"
+          [[ "$package_resolved" == "$repo_root"/* ]] || { echo "::error::package.json resolves outside the repository."; exit 1; }
+          lockfile="$CACHE_DEPENDENCY_PATH"
+          if [[ -z "$lockfile" ]]; then lockfile="$directory/package-lock.json"; fi
+          if [[ -e "$lockfile" || -L "$lockfile" ]]; then
+            if ! lock_resolved="$(realpath -e -- "$lockfile" 2>/dev/null)"; then
+              echo "::error::cache-dependency-path exists but cannot be resolved safely inside the repository."; exit 1
+            fi
+            [[ "$lock_resolved" == "$repo_root"/* && -f "$lock_resolved" ]] || { echo "::error::cache-dependency-path must resolve to a file inside the repository."; exit 1; }
+            echo "has-lock=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has-lock=false" >> "$GITHUB_OUTPUT"
+          fi
+          echo "Validated working directory: $directory"
+
+      - name: Setup Node.js with npm cache
+        uses: actions/setup-node@v5
+        if: steps.validate.outputs.has-lock == 'true'
+        with:
+          node-version: ${{ inputs.node-version }}
+          cache: npm
+          cache-dependency-path: ${{ inputs.cache-dependency-path != '' && inputs.cache-dependency-path || format('{0}/package-lock.json', inputs.working-directory) }}
+
+      - name: Setup Node.js without npm cache
+        uses: actions/setup-node@v5
+        if: steps.validate.outputs.has-lock != 'true'
+        with:
+          node-version: ${{ inputs.node-version }}
+
+      - name: Install dependencies
+        env:
+          COMMAND: ${{ inputs.install-command }}
+        working-directory: ${{ inputs.working-directory }}
+        run: bash -c -- "$COMMAND"
+
+      - name: Run tests
+        if: inputs.test-command != ''
+        env:
+          COMMAND: ${{ inputs.test-command }}
+        working-directory: ${{ inputs.working-directory }}
+        run: bash -c -- "$COMMAND"
+
+      - name: Run build
+        if: inputs.build-command != ''
+        env:
+          COMMAND: ${{ inputs.build-command }}
+        working-directory: ${{ inputs.working-directory }}
+        run: bash -c -- "$COMMAND"

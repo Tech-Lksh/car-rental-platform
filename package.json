@@ -1,0 +1,28 @@
+{
+  "name": "nodejs-cicd-template",
+  "version": "1.0.0",
+  "description": "Reusable CI/CD template repository for Node.js and MERN applications using GitHub Actions and Render",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test"
+  },
+  "keywords": [
+    "nodejs",
+    "express",
+    "ci-cd",
+    "github-actions",
+    "render",
+    "mern",
+    "template"
+  ],
+  "author": "Tech-Lksh",
+  "license": "ISC",
+  "type": "commonjs",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "dependencies": {
+    "express": "^5.3.0"
+  }
+}
